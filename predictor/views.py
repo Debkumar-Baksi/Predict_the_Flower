@@ -8,8 +8,10 @@ import json
 
 # Create your views here.
 
+
 def home(request):
-    return render(request, "predictor/predict_form.html",{"form": IrisForm()})
+    return render(request, "predictor/predict_form.html", {"form": IrisForm()})
+
 
 @require_http_methods(["POST"])
 def predict_view(request):
@@ -24,27 +26,29 @@ def predict_view(request):
         data["petal_width"],
     ]
     result = predict_iris(features)
-    return render(request,
-                  "predictor/predict_form.html",
-                  {"form":IrisForm(), "result":result, "submitted": True},
-                  )
+    return render(
+        request,
+        "predictor/predict_form.html",
+        {"form": IrisForm(), "result": result, "submitted": True},
+    )
+
 
 @csrf_exempt
 @require_http_methods(["POST"])
 def predict_api(request):
-    if request.META.get("CONTENT_TYPE","").startswith("application/json"):
+    if request.META.get("CONTENT_TYPE", "").startswith("application/json"):
         try:
             payload = json.loads(request.body or "{}")
         except json.JSONDecodeError:
-            return JsonResponse({"error":"Invalid JSON."},status = 400)
+            return JsonResponse({"error": "Invalid JSON."}, status=400)
     else:
         payload = request.POST.dict()
-    required = ["sepal_length","sepal_width","petal_length","petal_width"]
+    required = ["sepal_length", "sepal_width", "petal_length", "petal_width"]
     missing = [k for k in required if k not in payload]
     if missing:
-        return JsonResponse({"error": f"Missing: {', '.join(missing)}"},status = 400)
+        return JsonResponse({"error": f"Missing: {', '.join(missing)}"}, status=400)
     try:
         features = [float(payload[k]) for k in required]
     except ValueError:
-        return JsonResponse({"error": "All features must be numeric."}, status = 400)
+        return JsonResponse({"error": "All features must be numeric."}, status=400)
     return JsonResponse(predict_iris(features))
