@@ -49,6 +49,6 @@ def predict_api(request):
         return JsonResponse({"error": f"Missing: {', '.join(missing)}"}, status=400)
     try:
         features = [float(payload[k]) for k in required]
-    except ValueError:
+    except (ValueError, TypeError):
         return JsonResponse({"error": "All features must be numeric."}, status=400)
     return JsonResponse(predict_iris(features))

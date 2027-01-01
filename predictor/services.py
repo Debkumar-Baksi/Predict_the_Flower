@@ -26,5 +26,5 @@ def predict_iris(features):
     return {
         "class_index": idx,
         "class_name": str(target_names[idx]),
-        "probabillities": {str(name): float(p) for name, p in zip(target_names, proba)},
+        "probabilities": {str(name): float(p) for name, p in zip(target_names, proba)},
     }
